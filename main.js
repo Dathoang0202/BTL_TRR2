@@ -121,6 +121,63 @@ document.getElementById('btn-import-submit').addEventListener('click', () => {
     triggerDraw();
 });
 
+document.getElementById('btn-load-predefined').addEventListener('click', () => {
+    let graphType = document.getElementById('predefined-select').value;
+    if (graphType === 'none') {
+        alert("Vui lòng chọn một đồ thị mẫu!");
+        return;
+    }
+    
+    stopSimulation();
+    graph.clear();
+    
+    let edges = [];
+    let numNodes = 0;
+
+    switch (graphType) {
+        case 'graph1':
+            numNodes = 5;
+            edges = [
+                {u: 1, v: 2, w: 2}, {u: 1, v: 4, w: 6},
+                {u: 2, v: 3, w: 3}, {u: 2, v: 4, w: 8}, {u: 2, v: 5, w: 5},
+                {u: 3, v: 5, w: 7},
+                {u: 4, v: 5, w: 9}
+            ];
+            break;
+        case 'graph2':
+            numNodes = 7;
+            edges = [
+                {u: 1, v: 2, w: 2}, {u: 1, v: 3, w: 4}, {u: 1, v: 4, w: 1},
+                {u: 2, v: 4, w: 3}, {u: 2, v: 5, w: 10},
+                {u: 3, v: 4, w: 2}, {u: 3, v: 6, w: 5},
+                {u: 4, v: 5, w: 7}, {u: 4, v: 6, w: 8}, {u: 4, v: 7, w: 4},
+                {u: 5, v: 7, w: 6},
+                {u: 6, v: 7, w: 1}
+            ];
+            break;
+        case 'star':
+            numNodes = 6;
+            for (let i = 2; i <= 6; i++) {
+                edges.push({u: 1, v: i, w: Math.floor(Math.random() * 10) + 1});
+            }
+            break;
+        case 'cycle':
+            numNodes = 5;
+            for (let i = 1; i <= 5; i++) {
+                let next = (i % 5) + 1;
+                edges.push({u: i, v: next, w: Math.floor(Math.random() * 10) + 1});
+            }
+            break;
+    }
+
+    graph.setupCircularNodes(numNodes, canvas.width, canvas.height);
+    edges.forEach(e => graph.addEdge(e.u, e.v, e.w));
+    
+    log(`Đã tải đồ thị mẫu (${numNodes} đỉnh, ${edges.length} cạnh).`);
+    updateDataDisplay('Trống');
+    triggerDraw();
+});
+
 document.getElementById('btn-reset').addEventListener('click', () => {
     stopSimulation();
     log('Đã reset thuật toán, giữ nguyên cấu trúc đồ thị.');
