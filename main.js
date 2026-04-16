@@ -36,7 +36,7 @@ function triggerDraw(mouseX = null, mouseY = null) {
 
 document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
-        if(simulator.isSimulating) stopSimulation();
+        if (simulator.isSimulating) stopSimulation();
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         currentMode = e.target.getAttribute('data-mode');
@@ -52,13 +52,13 @@ function updateInstruction() {
         'remove_node': 'Chế độ: <b>Xóa Đỉnh</b> (Click vào đỉnh để xóa)',
         'add_edge': 'Chế độ: <b>Thêm Cạnh</b> (Click nối 2 đỉnh, nhập trọng số)',
         'remove_edge': 'Chế độ: <b>Xóa Cạnh</b> (Click vào cạnh để cắt)',
-        'select_start': 'Chế độ: <b>Chọn Đỉnh Gốc</b> (Bắt buộc cho BFS, Prim)'
+        'select_start': 'Chế độ: <b>Chọn Đỉnh Gốc</b> (Bắt buộc cho Prim)'
     };
     instructionBox.innerHTML = msgs[currentMode];
 }
 
 document.getElementById('btn-clear-graph').addEventListener('click', () => {
-    if(confirm("Bạn có chắc chắn muốn xóa toàn bộ đồ thị?")) {
+    if (confirm("Bạn có chắc chắn muốn xóa toàn bộ đồ thị?")) {
         stopSimulation();
         graph.clear();
         log('Đã xóa toàn bộ đồ thị.');
@@ -73,48 +73,48 @@ document.getElementById('btn-import-cancel').addEventListener('click', () => mod
 document.getElementById('btn-import-submit').addEventListener('click', () => {
     let type = document.getElementById('import-type').value;
     let text = document.getElementById('import-text').value.trim();
-    if(!text) { alert("Vui lòng nhập nội dung!"); return; }
+    if (!text) { alert("Vui lòng nhập nội dung!"); return; }
 
     stopSimulation();
     graph.clear();
-    
+
     let lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
 
     try {
-        if(type === 'matrix') {
+        if (type === 'matrix') {
             let n = lines.length;
             graph.setupCircularNodes(n, canvas.width, canvas.height);
-            for(let i=0; i<n; i++) {
+            for (let i = 0; i < n; i++) {
                 let parts = lines[i].split(/\s+/);
-                for(let j=0; j<parts.length; j++) {
+                for (let j = 0; j < parts.length; j++) {
                     let w = parseInt(parts[j]);
-                    if(i < j && !isNaN(w) && w !== 0) {
-                        graph.addEdge(i+1, j+1, w);
+                    if (i < j && !isNaN(w) && w !== 0) {
+                        graph.addEdge(i + 1, j + 1, w);
                     }
                 }
             }
             log(`Đã nạp Ma Trận Kề (${n} đỉnh).`);
-        } else if(type === 'edgelist') {
+        } else if (type === 'edgelist') {
             let maxN = 0;
             let edgesData = [];
-            for(let l of lines) {
+            for (let l of lines) {
                 let parts = l.split(/\s+/);
-                if(parts.length >= 2) {
+                if (parts.length >= 2) {
                     let u = parseInt(parts[0]), v = parseInt(parts[1]);
-                    if(!isNaN(u) && u > maxN) maxN = u;
-                    if(!isNaN(v) && v > maxN) maxN = v;
+                    if (!isNaN(u) && u > maxN) maxN = u;
+                    if (!isNaN(v) && v > maxN) maxN = v;
                     let w = parts.length >= 3 ? parseInt(parts[2]) : 1;
-                    edgesData.push({u, v, w});
+                    edgesData.push({ u, v, w });
                 }
             }
             graph.setupCircularNodes(maxN, canvas.width, canvas.height);
             edgesData.forEach(e => graph.addEdge(e.u, e.v, e.w));
             log(`Đã nạp Danh sách Cạnh (${maxN} đỉnh, ${edgesData.length} cạnh).`);
         }
-    } catch(e) {
+    } catch (e) {
         alert("Dữ liệu nhập không hợp lệ!");
     }
-    
+
     modal.style.display = 'none';
     document.getElementById('import-text').value = "";
     updateDataDisplay('Trống');
@@ -127,10 +127,10 @@ document.getElementById('btn-load-predefined').addEventListener('click', () => {
         alert("Vui lòng chọn một đồ thị mẫu!");
         return;
     }
-    
+
     stopSimulation();
     graph.clear();
-    
+
     let edges = [];
     let numNodes = 0;
 
@@ -138,41 +138,28 @@ document.getElementById('btn-load-predefined').addEventListener('click', () => {
         case 'graph1':
             numNodes = 5;
             edges = [
-                {u: 1, v: 2, w: 2}, {u: 1, v: 4, w: 6},
-                {u: 2, v: 3, w: 3}, {u: 2, v: 4, w: 8}, {u: 2, v: 5, w: 5},
-                {u: 3, v: 5, w: 7},
-                {u: 4, v: 5, w: 9}
+                { u: 1, v: 2, w: 2 }, { u: 1, v: 4, w: 6 },
+                { u: 2, v: 3, w: 3 }, { u: 2, v: 4, w: 8 }, { u: 2, v: 5, w: 5 },
+                { u: 3, v: 5, w: 7 },
+                { u: 4, v: 5, w: 9 }
             ];
             break;
         case 'graph2':
             numNodes = 7;
             edges = [
-                {u: 1, v: 2, w: 2}, {u: 1, v: 3, w: 4}, {u: 1, v: 4, w: 1},
-                {u: 2, v: 4, w: 3}, {u: 2, v: 5, w: 10},
-                {u: 3, v: 4, w: 2}, {u: 3, v: 6, w: 5},
-                {u: 4, v: 5, w: 7}, {u: 4, v: 6, w: 8}, {u: 4, v: 7, w: 4},
-                {u: 5, v: 7, w: 6},
-                {u: 6, v: 7, w: 1}
+                { u: 1, v: 2, w: 2 }, { u: 1, v: 3, w: 4 }, { u: 1, v: 4, w: 1 },
+                { u: 2, v: 4, w: 3 }, { u: 2, v: 5, w: 10 },
+                { u: 3, v: 4, w: 2 }, { u: 3, v: 6, w: 5 },
+                { u: 4, v: 5, w: 7 }, { u: 4, v: 6, w: 8 }, { u: 4, v: 7, w: 4 },
+                { u: 5, v: 7, w: 6 },
+                { u: 6, v: 7, w: 1 }
             ];
-            break;
-        case 'star':
-            numNodes = 6;
-            for (let i = 2; i <= 6; i++) {
-                edges.push({u: 1, v: i, w: Math.floor(Math.random() * 10) + 1});
-            }
-            break;
-        case 'cycle':
-            numNodes = 5;
-            for (let i = 1; i <= 5; i++) {
-                let next = (i % 5) + 1;
-                edges.push({u: i, v: next, w: Math.floor(Math.random() * 10) + 1});
-            }
             break;
     }
 
     graph.setupCircularNodes(numNodes, canvas.width, canvas.height);
     edges.forEach(e => graph.addEdge(e.u, e.v, e.w));
-    
+
     log(`Đã tải đồ thị mẫu (${numNodes} đỉnh, ${edges.length} cạnh).`);
     updateDataDisplay('Trống');
     triggerDraw();
@@ -206,21 +193,21 @@ function runAlgorithm() {
 }
 
 document.getElementById('btn-start').addEventListener('click', () => {
-    if(simulator.isSimulating) {
+    if (simulator.isSimulating) {
         clearInterval(simulator.playInterval);
         simulator.playInterval = null;
         btnStart.textContent = "Tiếp tục (Auto)";
     } else {
         if (simulator.simulationSteps.length === 0 || simulator.currentStepIndex >= simulator.simulationSteps.length - 1) {
-            if(!runAlgorithm()) return; 
+            if (!runAlgorithm()) return;
             simulator.currentStepIndex = 0;
         }
         simulator.isSimulating = true;
         btnStart.textContent = "Pause";
         btnStep.disabled = false;
-        
+
         simulator.playInterval = setInterval(() => {
-            if(simulator.currentStepIndex < simulator.simulationSteps.length - 1) {
+            if (simulator.currentStepIndex < simulator.simulationSteps.length - 1) {
                 simulator.currentStepIndex++;
                 applyStep(simulator.simulationSteps[simulator.currentStepIndex]);
             } else {
@@ -234,17 +221,17 @@ document.getElementById('btn-start').addEventListener('click', () => {
 });
 
 document.getElementById('btn-step').addEventListener('click', () => {
-    if(!simulator.isSimulating) {
-        if(!runAlgorithm()) return;
+    if (!simulator.isSimulating) {
+        if (!runAlgorithm()) return;
         simulator.isSimulating = true;
         simulator.currentStepIndex = 0;
     }
-    if(simulator.playInterval) {
+    if (simulator.playInterval) {
         clearInterval(simulator.playInterval);
         simulator.playInterval = null;
         btnStart.textContent = "Tiếp tục (Auto)";
     }
-    if(simulator.currentStepIndex < simulator.simulationSteps.length - 1) {
+    if (simulator.currentStepIndex < simulator.simulationSteps.length - 1) {
         simulator.currentStepIndex++;
         applyStep(simulator.simulationSteps[simulator.currentStepIndex]);
     }
@@ -263,7 +250,7 @@ function stopSimulation() {
     simulator.isSimulating = false;
     simulator.simulationSteps = [];
     simulator.currentStepIndex = 0;
-    if(simulator.playInterval) clearInterval(simulator.playInterval);
+    if (simulator.playInterval) clearInterval(simulator.playInterval);
     simulator.playInterval = null;
     btnStart.textContent = "Start / Auto";
     btnStep.disabled = true;
@@ -286,7 +273,7 @@ canvas.addEventListener('mousedown', (e) => {
             graph.addNode(x, y);
             log(`Đã thêm đỉnh ${graph.nextNodeId - 1}.`);
         }
-    } 
+    }
     else if (currentMode === 'remove_node') {
         let node = graph.getNodeAt(x, y);
         if (node) {
@@ -302,9 +289,9 @@ canvas.addEventListener('mousedown', (e) => {
                 pendingEdgeSourceId = node.id;
             } else if (pendingEdgeSourceId !== node.id) {
                 let weightStr = prompt(`Nhập trọng số cho cạnh (${pendingEdgeSourceId} - ${node.id}):`, "1");
-                if(weightStr !== null && !isNaN(weightStr) && weightStr.trim() !== "") {
+                if (weightStr !== null && !isNaN(weightStr) && weightStr.trim() !== "") {
                     let w = parseInt(weightStr);
-                    if(graph.addEdge(pendingEdgeSourceId, node.id, w)) {
+                    if (graph.addEdge(pendingEdgeSourceId, node.id, w)) {
                         log(`Thêm cạnh nối ${pendingEdgeSourceId} - ${node.id} với trọng số ${w}.`);
                     } else {
                         log(`Cạnh giữa ${pendingEdgeSourceId} và ${node.id} đã tồn tại!`);
@@ -315,7 +302,7 @@ canvas.addEventListener('mousedown', (e) => {
                 pendingEdgeSourceId = null;
             }
         } else {
-             pendingEdgeSourceId = null;
+            pendingEdgeSourceId = null;
         }
     }
     else if (currentMode === 'remove_edge') {
@@ -332,8 +319,8 @@ canvas.addEventListener('mousedown', (e) => {
             log(`Đã chọn đỉnh ${graph.startNodeId} làm đỉnh gốc bắt đầu chạy.`);
         }
     }
-    
-    if(simulator.isSimulating) stopSimulation();
+
+    if (simulator.isSimulating) stopSimulation();
     triggerDraw();
 });
 
